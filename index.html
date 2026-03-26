@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ShopX - Ecommerce</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Poppins', sans-serif;
+}
+
+body {
+    background: #f8fafc;
+}
+
+/* NAVBAR */
+header {
+    display: flex;
+    justify-content: space-between;
+    padding: 15px 50px;
+    background: white;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    position: sticky;
+    top: 0;
+}
+
+nav {
+    display: flex;
+    align-items: center;
+}
+
+nav a {
+    margin-left: 20px;
+    text-decoration: none;
+    color: black;
+}
+
+/* CART */
+.cart {
+    position: relative;
+    margin-left: 20px;
+    cursor: pointer;
+    font-size: 20px;
+}
+
+#cart-count {
+    position: absolute;
+    top: -8px;
+    right: -10px;
+    background: red;
+    color: white;
+    padding: 2px 6px;
+    border-radius: 50%;
+    font-size: 12px;
+}
+
+/* HERO */
+.hero {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 50px;
+    background: linear-gradient(120deg,#6366f1,#8b5cf6);
+    color: white;
+}
+
+.hero img {
+    width: 300px;
+}
+
+.btn {
+    padding: 10px 20px;
+    border: none;
+    background: white;
+    color: #6366f1;
+    cursor: pointer;
+    border-radius: 5px;
+    margin-top: 10px;
+}
+
+.small-img {
+    height: 120px;
+}
+
+.card img {
+    width: 80%;
+    height: 150px;
+    object-fit: contain;
+    margin: auto;
+    display: block;
+}
+
+/* PRODUCTS */
+.products {
+    padding: 50px;
+    text-align: center;
+}
+
+.product-grid {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.card {
+    width: 220px;
+    background: white;
+    margin: 15px;
+    padding: 15px;
+    border-radius: 10px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+
+.card img {
+    width: 100%;
+}
+
+/* CART PANEL */
+#cart-panel {
+    position: fixed;
+    right: -350px;
+    top: 0;
+    width: 300px;
+    height: 100%;
+    background: white;
+    box-shadow: -5px 0 15px rgba(0,0,0,0.2);
+    padding: 20px;
+    transition: 0.4s;
+    overflow-y: auto;
+}
+
+#cart-panel.active {
+    right: 0;
+}
+
+/* FOOTER */
+footer {
+    background: #1e293b;
+    color: white;
+    text-align: center;
+    padding: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h2>ShopX</h2>
+    <nav>
+        <a href="#">Home</a>
+        <a href="#products">Products</a>
+
+        <!-- CART ICON -->
+        <div class="cart" onclick="toggleCart()">
+            🛒
+            <span id="cart-count">0</span>
+        </div>
+    </nav>
+</header>
+
+<section class="hero">
+    <div>
+        <h1>Big Sale is Live 🔥</h1>
+        <p>Up to 50% OFF on trending products</p>
+        <button class="btn">Shop Now</button>
+    </div>
+    <img src="https://via.placeholder.com/300">
+</section>
+
+<section class="products" id="products">
+    <h2>Trending Products</h2>
+
+    <div class="product-grid">
+
+        <div class="card">
+    <img src="images/headphones.jpg" alt="Headphones">
+    <h3>Headphones</h3>
+    <p>$50</p>
+    <button class="btn" onclick="addToCart('Headphones',50)">Add to Cart</button>
+</div>
+
+<div class="card">
+    <img src="images/shoes.jpg" alt="shoes">
+    <h3>Shoes</h3>
+    <p>$80</p>
+    <button class="btn" onclick="addToCart('Shoes',80)">Add to Cart</button>
+</div>
+
+<div class="card">
+    <img src="images/watch.jpg" alt="Watch">
+    <h3>Watch</h3>
+    <p>$120</p>
+    <button class="btn" onclick="addToCart('Watch',120)">Add to Cart</button>
+</div>   
+</section>
+
+<!-- CART PANEL -->
+<div id="cart-panel">
+    <h2>Your Cart</h2>
+    <ul id="cart-items"></ul>
+    <h3>Total: $<span id="total">0</span></h3>
+    <button onclick="toggleCart()" class="btn">Close</button>
+</div>
+
+<footer>
+    <p>© 2026 ShopX | Designed by Varshu</p>
+</footer>
+
+<script>
+let cart = [];
+
+function toggleCart() {
+    document.getElementById("cart-panel").classList.toggle("active");
+}
+
+function addToCart(name, price) {
+    let item = cart.find(p => p.name === name);
+
+    if (item) {
+        item.qty++;
+    } else {
+        cart.push({name, price, qty: 1});
+    }
+
+    updateCart();
+}
+
+function updateCart() {
+    let list = document.getElementById("cart-items");
+    let total = 0;
+    let count = 0;
+
+    list.innerHTML = "";
+
+    cart.forEach((item, index) => {
+        total += item.price * item.qty;
+        count += item.qty;
+
+        let li = document.createElement("li");
+        li.innerHTML = `
+            ${item.name} - $${item.price} x ${item.qty}
+            <button onclick="removeItem(${index})">❌</button>
+        `;
+        list.appendChild(li);
+    });
+
+    document.getElementById("total").innerText = total;
+    document.getElementById("cart-count").innerText = count;
+}
+
+function removeItem(index) {
+    cart.splice(index, 1);
+    updateCart();
+}
+</script>
+
+</body>
+</html>
